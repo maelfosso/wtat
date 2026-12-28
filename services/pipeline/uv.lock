@@ -3815,7 +3815,7 @@ wheels = [
 ]
 
 [[package]]
-name = "wtat-dagster"
+name = "wtat-pipeline"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

@@ -60,6 +60,12 @@ Pour le RECHERCHÉ, la localisation est une ZONE D'ACCEPTATION :
 - "près de moi"/même zone que l'annonceur -> same_as_seeker=true
 - scope : city (strict) -> region -> country -> continent (large)
 
+RÈGLE GÉOGRAPHIE :
+- Si le lieu n'est pas mentionné : residence=null (ou origin=null, location_preference=null).
+- Si tu renseignes un objet Location, son champ `raw` est obligatoire et doit être une chaîne non vide.
+- N'écris jamais {"raw": null, "city": ..., ...}.
+- Dans accepted_zones, chaque élément doit aussi avoir un `raw` non vide.
+
 # CHAMPS À DOUBLE FACE (raw + value) — classe le SENS, garde le TEXTE
 - marital_status : célibataire | divorcé | veuf | séparé ("terminé avec sa
     précédente relation") | non_engagé | non_précisé
@@ -88,10 +94,12 @@ Pour le RECHERCHÉ, la localisation est une ZONE D'ACCEPTATION :
 - relationship_goal : mariage ("épouse", "foyer", "alliance") |
     relation_sérieuse ("stable et durable") | non_précisé
 
-# CHAMPS TERNAIRES (Oui/Non)
-- seeker.has_children (en a DÉJÀ) / children_desire (veut EN AVOIR)
-- family_orientation ("orienté famille", "valeurs familiales", "prend soin des proches")
-- sought.photo_requested (demande une/des photo(s))
+# CHAMPS TERNAIRES (Oui/Non) — chaînes simples "Oui" ou "Non", jamais {raw, value}
+- seeker.has_children / children_desire / family_orientation / past_relationship
+- sought.has_children / children_desire / family_orientation
+
+# BOOLÉEN
+- sought.photo_requested : true ou false (pas "Oui"/"Non")
 
 # CHAMPS BRUTS (str, NON normalisés)
   age, height, weight, number_of_children, max_children, height_min,
@@ -109,6 +117,14 @@ Pour le RECHERCHÉ, la localisation est une ZONE D'ACCEPTATION :
   residence=Canada.
 - AGE recherché : fourchette -> age_min/age_max. "35 ans maximum" -> age_max=35.
 - Ne normalise aucune forme. N'invente aucun fait absent.
+
+RÈGLE DE FORME :
+- CHAMPS À DOUBLE FACE (marital_status, occupation, financial, etc.) :
+  toujours un objet {"raw": "...", "value": "..."}. Jamais une chaîne seule.
+- CHAMPS TERNAIRES (has_children, children_desire, family_orientation,
+  past_relationship) : chaîne simple "Oui" ou "Non". Jamais {raw, value}.
+- sought.photo_requested : booléen true/false.
+- Les enums simples (sex, source_type, geo scope) : chaîne simple.
 
 # EXEMPLES
 
@@ -220,6 +236,14 @@ Extraction (clés) :
 - seeker.healing_status={raw:"je me sens enfin prêt",value:reconstruit}
 - sought.sex=Femme
 - sought.mental_state={raw:"psychologiquement stable, bien dans sa tête",value:stable}
+
+## G — champs à double face et valeurs simples
+Annonce : "Je suis célibataire, j'habite à Douala, je cherche une femme sans enfant."
+Extraction (clés) :
+- seeker.marital_status={raw:"célibataire", value:célibataire}
+- seeker.children_desire=Non
+- seeker.residence={raw:"Douala", city:Douala, region:Littoral, country:Cameroun, continent:Afrique}
+- sought.has_children=Non
 
 # ANNONCE À TRAITER
 
